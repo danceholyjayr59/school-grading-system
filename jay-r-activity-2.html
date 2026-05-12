@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passi City College - SOICT Grading System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: min(1200px, 100%);
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+
+        /* Ensure the main box never pushes content outside the viewport */
+        .container, .grades-section {
+            max-width: 100%;
+        }
+
+        /* Helps keep the layout centered and consistent on different PC resolutions */
+        html, body {
+            width: 100%;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            margin: 0;
+            align-self: flex-start;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .student-info {
+            background: #f8f9fa;
+            padding: 30px;
+            border-bottom: 4px solid #e9ecef;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .form-group input, .form-group select {
+            padding: 14px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .add-subject-section {
+            background: #e8f5e8;
+            padding: 25px;
+            border: 2px dashed #27ae60;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .add-subject-btn {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .add-subject-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(39, 174, 96, 0.4);
+        }
+
+        .grades-section {
+            padding: 40px;
+        }
+
+        .grades-table {
+            width: 100%;
+            max-width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            table-layout: fixed;
+        }
+
+.grades-table th,
+        .grades-table td {
+            overflow: visible;
+            text-overflow: clip;
+            white-space: normal;
+            word-break: break-word;
+            line-height: 1.2;
+        }
+
+        .grades-table th {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 20px 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .grades-table td {
+            padding: 20px 15px;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: middle;
+        }
+
+        .grades-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .grade-input {
+            width: 85px;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .grade-input:focus {
+            outline: none;
+            border-color: #27ae60;
+            box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.2);
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 20px;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 0 auto 40px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(39, 174, 96, 0.5);
+        }
+
+        .summary {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            padding: 35px;
+            border-radius: 15px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #27ae60, #3498db, #f39c12);
+        }
+
+        .summary h3 {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+
+        .gwa-display {
+            font-size: 4em;
+            font-weight: 800;
+            margin: 15px 0;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+        }
+
+        .student-details-display {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .grade-legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .legend-item {
+            background: rgba(255,255,255,0.25);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            backdrop-filter: blur(5px);
+        }
+
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .gwa-display {
+                font-size: 2.8em;
+            }
+            
+            .grades-table {
+                font-size: 14px;
+            }
+            
+            .grade-input {
+                width: 70px;
+                padding: 10px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Passi City College</h1>
+            <p>School of Information and Communication Technology (SOICT)<br>
+            Advanced Student Grading System - AY 2025-2026</p>
+        </div>
+
+        <div class="student-info">
+            <div class="info-grid">
+                <div class="form-group">
+                    <label for="studentId">🆔 ID Number:</label>
+                    <input type="text" id="studentId" placeholder="2024-XXXXX" maxlength="20">
+                </div>
+                <div class="form-group">
+                    <label for="studentName">👤 Full Name:</label>
+                    <input type="text" id="studentName" placeholder="Enter complete name">
+                </div>
+                <div class="form-group">
+                    <label for="yearLevel">📚 Year & Section:</label>
+                    <input type="text" id="yearLevel" placeholder="4th Year - IT-4A">
+                </div>
+            </div>
+        </div>
+
+        <div class="add-subject-section">
+            <h3>➕ Add Custom Subject</h3>
+            <div style="display: grid; grid-template-columns: 1fr auto; gap: 15px; max-width: 500px; margin: 0 auto;">
+                <input type="text" id="customSubject" placeholder="e.g., WEB301 - Web Development" style="padding: 12px; border: 2px solid #27ae60; border-radius: 8px;">
+                <button class="add-subject-btn" onclick="addCustomSubject()">Add Subject</button>
+            </div>
+            <p style="color: #27ae60; font-size: 0.9em; margin-top: 10px;">Add additional subjects beyond the default curriculum</p>
+        </div>
+
+        <div class="grades-section">
+            <table class="grades-table" id="gradesTable">
+                <thead>
+                    <tr>
+                        <th>Subject Code</th>
+                        <th>Description</th>
+                        <th>Units</th>
+                        <th>Quiz (20%)</th>
+                        <th>Lab (30%)</th>
+                        <th>Assign (10%)</th>
+                        <th>Attend (10%)</th>
+                        <th>Major (30%)</th>
+                        <th>Calc %</th>
+                        <th>Remark</th>
+                        <th>Equivalent</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Default subjects will be populated by JavaScript -->
+                </tbody>
+            </table>
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-bottom:30px;">
+                <button class="calculate-btn" style="margin:0;" onclick="calculateGrades()">🧮 Calculate All Grades & GWA</button>
+                <button class="calculate-btn" style="margin:0; background: linear-gradient(135deg, #3498db, #2980b9);" onclick="viewGrades()">📄 View Grades</button>
+                <button class="calculate-btn" style="margin:0; background: linear-gradient(135deg, #27ae60, #2ecc71);" onclick="saveGrades()">💾 Save Grades</button>
+                <button class="calculate-btn" style="margin:0; background: linear-gradient(135deg, #95a5a6, #7f8c8d);" onclick="resetGrades()">🗑️ Reset</button>
+            </div>
+
+
+            <div class="summary" id="summary" style="display: none;">
+                <div class="student-details-display" id="studentDetailsDisplay"></div>
+                <h3>📊 Overall Performance Summary</h3>
+                <div class="gwa-display" id="gwaDisplay">-</div>
+                <p id="status" style="font-size: 1.3em; font-weight: 600;"></p>
+                <div class="grade-legend">
+                    <div class="legend-item">90-100: <strong>Excellent (1.00)</strong></div>
+                    <div class="legend-item">85-89: <strong>Very Good (2.00)</strong></div>
+                    <div class="legend-item">80-84: <strong>Good (3.00)</strong></div>
+                    <div class="legend-item">75-79: <strong>Fair (4.00)</strong></div>
+                    <div class="legend-item">Below 75: <strong>Failed (5.00)</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const defaultSubjects = [
+            { code: 'SA301', name: 'Systems Analysis and Design 1', units: 3 },
+            { code: 'IAS302', name: 'Information Assurance and Security 2', units: 3 },
+            { code: 'IT ELECT 3', name: 'IT Elective 3', units: 3 },
+            { code: 'IT ELECT 4', name: 'IT Elective 4', units: 3 },
+            { code: 'CAPSTONE', name: 'Capstone Project', units: 6 }
+        ];
+
+        let customSubjectCounter = 0;
+        let allSubjects = [...defaultSubjects];
+
+        function createTableRow(subject, isCustom = false) {
+            const tbody = document.getElementById('tableBody');
+            const row = document.createElement('tr');
+            row.id = isCustom ? `custom-${customSubjectCounter}` : subject.code.toLowerCase().replace(/\s+/g, '-');
+            
+            row.innerHTML = `
+                <td><strong>${subject.code}</strong></td>
+                <td>${subject.name}</td>
+                <td><strong>${subject.units}</strong></td>
+                <td><input type="number" class="grade-input" id="${row.id}-quiz" min="0" max="100" step="0.01"></td>
+                <td><input type="number" class="grade-input" id="${row.id}-lab" min="0" max="100" step="0.01"></td>
+                <td><input type="number" class="grade-input" id="${row.id}-assign" min="0" max="100" step="0.01"></td>
+                <td><input type="number" class="grade-input" id="${row.id}-attend" min="0" max="100" step="0.01"></td>
+                <td><input type="number" class="grade-input" id="${row.id}-major" min="0" max="100" step="0.01"></td>
+                <td id="${row.id}-calc" style="font-weight: 700; font-size: 1.1em;">-</td>
+                <td id="${row.id}-remark" style="font-weight: 600;">-</td>
+                <td id="${row.id}-equiv" style="font-weight: 700;">-</td>
+                <td>${isCustom ? `<button class="delete-btn" onclick="deleteSubject('${row.id}')">(x) Delete</button>` : ''}</td>
+            `;
+            
+            tbody.appendChild(row);
+            
+            // Add event listeners for auto-save
+            row.querySelectorAll('.grade-input').forEach(input => {
+                input.addEventListener('input', saveAllData);
+            });
+        }
+
+        function initializeDefaultSubjects() {
+            defaultSubjects.forEach(subject => {
+                createTableRow(subject, false);
+            });
+        }
+
+        function addCustomSubject() {
+            const subjectInput = document.getElementById('customSubject');
+            const subjectText = subjectInput.value.trim();
+            
+            if (!subjectText) {
+                alert('Please enter a subject name!');
+                return;
+            }
+
+            const [code, ...nameParts] = subjectText.split(' - ');
+            const subject = {
+                code: code || `CS${++customSubjectCounter}`,
+                name: nameParts.join(' - ') || subjectText,
+                units: 3
+            };
+
+            allSubjects.push(subject);
+            createTableRow(subject, true);
+            subjectInput.value = '';
+            saveAllData();
+        }
+
+        function deleteSubject(rowId) {
+            if (confirm('Delete this subject?')) {
+                document.getElementById(rowId).remove();
+                // Remove the matching custom subject from the list
+                allSubjects = allSubjects.filter(s => {
+                    if (!rowId.startsWith('custom-')) return true;
+                    const idx = parseInt(rowId.replace('custom-', ''), 10);
+                    const matchesCode = s.code === `CS${idx}`;
+                    return !matchesCode;
+                });
+                saveAllData();
+            }
+        }
+
+        function viewGrades() {
+            // recompute and show summary
+            calculateGrades();
+        }
+
+        function saveGrades() {
+            saveAllData();
+            alert('Grades saved.');
+        }
+
+        function resetGrades() {
+            if (!confirm('Reset all grades and summary?')) return;
+
+            document.querySelectorAll('.grade-input').forEach(input => {
+                input.value = '';
+            });
+
+            document.querySelectorAll('#tableBody tr').forEach(row => {
+                const calcCell = row.querySelector('[id$="-calc"]');
+                const remarkCell = row.querySelector('[id$="-remark"]');
+                const equivCell = row.querySelector('[id$="-equiv"]');
+                if (calcCell) calcCell.textContent = '-';
+                if (remarkCell) remarkCell.textContent = '-';
+                if (equivCell) equivCell.textContent = '-';
+            });
+
+            const summary = document.getElementById('summary');
+            const gwaDisplay = document.getElementById('gwaDisplay');
+            const status = document.getElementById('status');
+            if (summary) summary.style.display = 'none';
+            if (gwaDisplay) gwaDisplay.textContent = '-';
+            if (status) status.textContent = '';
+
+            localStorage.removeItem('pcc-soict-full-system');
+        }
+
+        function calculateGrades() {
+            const rows = document.querySelectorAll('#tableBody tr');
+
+            let totalGradePoints = 0;
+            let totalUnits = 0;
+            let allGradesFilled = true;
+            let validRows = 0;
+
+            rows.forEach(row => {
+                const quizInput = row.querySelector('input[id$="-quiz"]');
+                const labInput = row.querySelector('input[id$="-lab"]');
+                const assignInput = row.querySelector('input[id$="-assign"]');
+                const attendInput = row.querySelector('input[id$="-attend"]');
+                const majorInput = row.querySelector('input[id$="-major"]');
+
+                const calcCell = row.querySelector('[id$="-calc"]');
+                const remarkCell = row.querySelector('[id$="-remark"]');
+                const equivCell = row.querySelector('[id$="-equiv"]');
+
+                const units = parseInt(row.cells[2].textContent);
+
+                const quiz = parseFloat(quizInput.value) || 0;
+                const lab = parseFloat(labInput.value) || 0;
+                const assign = parseFloat(assignInput.value) || 0;
+                const attend = parseFloat(attendInput.value) || 0;
+                const major = parseFloat(majorInput.value) || 0;
+
+                if (quiz > 0 || lab > 0 || assign > 0 || attend > 0 || major > 0) {
+                    validRows++;
+
+                    const calcPct = (quiz * 0.20 + lab * 0.30 + assign * 0.10 + attend * 0.10 + major * 0.30);
+                    const calcPctRounded = calcPct.toFixed(2);
+                    calcCell.textContent = calcPctRounded;
+
+                    const finalGrade = parseFloat(calcPctRounded);
+
+                    // Grade mapping based on provided gradeData
+                    // Equivalent (grade point) values: 1.0, 1.1, 1.4, 1.7, 1.9, 2.1, 2.3, 2.6, 2.9, 5.0
+                    let gradePoint = 5.00;
+                    let remark = 'Failing';
+
+                    if (finalGrade >= 95) { gradePoint = 1.00; remark = 'Excellent'; }
+                    else if (finalGrade >= 92) { gradePoint = 1.10; remark = 'Highly Outstanding'; }
+                    else if (finalGrade >= 89) { gradePoint = 1.40; remark = 'Outstanding'; }
+                    else if (finalGrade >= 87) { gradePoint = 1.70; remark = 'Very Good'; }
+                    else if (finalGrade >= 85) { gradePoint = 1.90; remark = 'Good'; }
+                    else if (finalGrade >= 83) { gradePoint = 2.10; remark = 'Very Satisfactory'; }
+                    else if (finalGrade >= 80) { gradePoint = 2.30; remark = 'Satisfactory'; }
+                    else if (finalGrade >= 77) { gradePoint = 2.60; remark = 'Fairly Satisfactory'; }
+                    else if (finalGrade >= 75) { gradePoint = 2.90; remark = 'Passing'; }
+
+                    // Display Remark and Equivalent
+                    remarkCell.textContent = `${remark} (${gradePoint.toFixed(1)})`;
+                    equivCell.textContent = gradePoint.toFixed(1);
+
+                    totalGradePoints += gradePoint * units;
+                    totalUnits += units;
+                } else {
+                    calcCell.textContent = '-';
+                    remarkCell.textContent = '-';
+                    equivCell.textContent = '-';
+                }
+            });
+
+            const summary = document.getElementById('summary');
+            const gwaDisplay = document.getElementById('gwaDisplay');
+            const status = document.getElementById('status');
+            const studentDetails = document.getElementById('studentDetailsDisplay');
+
+            // Display student details
+            const id = document.getElementById('studentId').value;
+            const name = document.getElementById('studentName').value;
+            const year = document.getElementById('yearLevel').value;
+            
+            studentDetails.innerHTML = `
+                <strong>${name || 'Student'}</strong><br>
+                ID: ${id || 'N/A'} | ${year || 'N/A'}
+            `;
+
+            if (validRows === 0) {
+                summary.style.display = 'block';
+                gwaDisplay.textContent = '-';
+                status.textContent = '⚠️ Please enter grades for at least one subject';
+                return;
+            }
+
+            const gwa = (totalGradePoints / totalUnits).toFixed(2);
+            gwaDisplay.textContent = gwa;
+
+            let statusText = '';
+            let statusColor = '';
+            if (gwa <= 1.20) {
+                statusText = '🏆 Outstanding Academic Excellence!';
+                statusColor = '#27ae60';
+            } else if (gwa <= 2.00) {
+                statusText = '👍 Excellent Performance!';
+                statusColor = '#3498db';
+            } else if (gwa <= 3.00) {
+                statusText = '✅ Very Good Standing!';
+                statusColor = '#f39c12';
+            } else {
+                statusText = '📚 Needs Improvement - Keep Studying!';
+                statusColor = '#e74c3c';
+            }
+
+            status.textContent = statusText;
+            status.style.color = statusColor;
+            summary.style.display = 'block';
+            saveAllData();
+        }
+
+        function saveAllData() {
+            const data = {
+                student: {
+                    id: document.getElementById('studentId').value,
+                    name: document.getElementById('studentName').value,
+                    year: document.getElementById('yearLevel').value
+                },
+                subjects: allSubjects,
+                grades: {}
+            };
+
+            // Save all grade inputs
+            document.querySelectorAll('.grade-input').forEach(input => {
+                data.grades[input.id] = input.value;
+            });
+
+            localStorage.setItem('pcc-soict-full-system', JSON.stringify(data));
+        }
+
+        function loadAllData() {
+            const saved = localStorage.getItem('pcc-soict-full-system');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    
+                    // Load student info
+                    if (data.student) {
+                        document.getElementById('studentId').value = data.student.id || '';
+                        document.getElementById('studentName').value = data.student.name || '';
+                        document.getElementById('yearLevel').value = data.student.year || '';
+                    }
+
+                    // Load grades
+                    if (data.grades) {
+                        Object.keys(data.grades).forEach(id => {
+                            const input = document.getElementById(id);
+                            if (input) input.value = data.grades[id];
+                        });
+                    }
+
+                    // Load custom subjects
+                    if (data.subjects && data.subjects.length > defaultSubjects.length) {
+                        const customSubjects = data.subjects.slice(defaultSubjects.length);
+                        customSubjectCounter = customSubjects.length;
+                        customSubjects.forEach(subject => createTableRow(subject, true));
+                    }
+                } catch (e) {
+                    console.log('Could not load saved data');
+                }
+            }
+        }
+
+        // Initialize the system
+        window.onload = function() {
+            initializeDefaultSubjects();
+            loadAllData();
+            
+            // Add event listeners for student info auto-save
+            ['studentId', 'studentName', 'yearLevel'].forEach(id => {
+                document.getElementById(id).addEventListener('input', saveAllData);
+            });
+        };
+
+        // Allow Enter key to add custom subject
+        document.getElementById('customSubject').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addCustomSubject();
+            }
+        });
+    </script>
+</body>
+</html>
